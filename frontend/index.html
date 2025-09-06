@@ -108,7 +108,7 @@
 
         let state = {
             view: "products", 
-            user: { username: 'LOGIN' }, // Simulating a logged-in user
+            user: { username: 'TestUser' }, // Simulating a logged-in user
             products: dummyProducts,
             filteredProducts: dummyProducts,
             selectedProduct: null,
@@ -390,10 +390,11 @@
                                     placeholder="Create a password" />
                             </div>
                             <button id="signup" type="submit"
-                                class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition transform hover:scale-105">
+                                class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition transform hover:scale-105" script = "alert("Sign up successful! Please check your email for verification.");">
                                 Sign Up
-                            </button>
-                        </form>
+                                </button>
+                                </form>
+                                
                         <p class="text-sm text-gray-500 text-center mt-4">
                             Already have an account?
                             <a href="#" onclick="navigate('login')" class="text-blue-600 hover:underline">
