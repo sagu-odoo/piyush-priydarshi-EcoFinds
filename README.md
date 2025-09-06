@@ -1,1 +1,2 @@
-This is our PROJECT
+# EcoFinds 🌱
+Empowering Sustainable Consumption through a Second-Hand Marketplace
