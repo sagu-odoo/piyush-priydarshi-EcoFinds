@@ -81,14 +81,14 @@
         ];
 
         let state = {
-            view: "products", 
+            view: "products",
             user: { username: 'LOGIN' }, // Simulating a logged-in user
             products: dummyProducts,
             filteredProducts: dummyProducts,
             selectedProduct: null,
             cart: [],
             purchased: [],
-            myListings: [], 
+            myListings: [],
             searchText: "",
             searchCategory: "all"
         };
@@ -152,7 +152,7 @@
             state.filteredProducts = filtered;
             render();
         }
-        
+
         async function handleLogin(e) {
             e.preventDefault();
             const username = document.getElementById('username').value;
@@ -168,7 +168,7 @@
             if (response.ok) {
                 const data = await response.json();
                 localStorage.setItem('token', data.access_token);
-                state.user = { username: username }; 
+                state.user = { username: username };
                 navigate('products');
             } else {
                 alert('Login failed. Please check your credentials.');
@@ -192,7 +192,7 @@
                 alert('Signup failed.');
             }
         }
-        
+
         function handleLogout() {
             localStorage.removeItem('token');
             state.user = null;
@@ -209,7 +209,7 @@
             if (title && description && category && !isNaN(price)) {
                 const placeholderText = encodeURIComponent(title.replace(/\s/g, '+'));
                 const placeholderImage = `https://placehold.co/400x300/e2e8f0/64748b?text=${placeholderText}`;
-                
+
                 const newProduct = {
                     id: state.products.length + 1,
                     title,
@@ -218,7 +218,7 @@
                     price,
                     image: placeholderImage,
                 };
-                
+
                 state.products.push(newProduct);
                 state.myListings.push(newProduct);
                 filterProducts();
@@ -256,7 +256,7 @@
                     <span>Login</span>
                 </a>
             `;
-            
+
             const addListingLink = state.user ? `
                 <a href="#" onclick="navigate('addListing')" class="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" /></svg>
@@ -300,7 +300,7 @@
                 </nav>
             `;
         }
-        
+
         function renderLogin() {
             return `
                 <div class="flex justify-center items-center min-h-screen p-4">
@@ -378,7 +378,7 @@
                 </div>
             `;
         }
-        
+
         function renderProducts() {
             const productCards = state.filteredProducts.map(product => `
                 <div class="bg-white rounded-lg shadow-md p-4 flex flex-col hover:shadow-xl transition-shadow duration-300 transform hover:scale-105">
@@ -453,7 +453,7 @@
                 </div>
             `;
         }
-        
+
         function renderAddListing() {
             return `
                 <div class="max-w-xl mx-auto bg-white rounded-xl shadow-lg p-8 mt-10">
@@ -498,7 +498,7 @@
                 </div>
             `;
         }
-        
+
         function render() {
             const app = document.getElementById('app');
             let content = '';
