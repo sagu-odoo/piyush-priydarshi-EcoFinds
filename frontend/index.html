@@ -4,27 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EcoFinds - Sustainable Marketplace</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
         .logo-gradient {
-            background-image: linear-gradient(to right, #06b6d4, #22d3ee, #0891b2);
+            background-image: linear-gradient(to right, #2563eb, #1e3a8a);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            font-weight: 800;
+        }
+        .hamburger-menu {
+            display: none;
+        }
+        .hamburger-menu.active {
+            display: flex;
         }
     </style>
 </head>
-<body class="min-h-screen bg-gray-900 text-gray-100">
+<body class="min-h-screen bg-gray-100 text-gray-900">
 
-    <!-- Main App Container -->
     <div id="app"></div>
 
     <script>
-        // Dummy data to simulate API responses
         const dummyProducts = [
             {
                 id: 1,
@@ -32,7 +36,7 @@
                 price: 2500,
                 category: "Electronics",
                 description: "A classic camera for photography lovers, perfect for capturing timeless moments. Fully functional.",
-                image: "https://placehold.co/400x300/e5e7eb/374151?text=Vintage+Camera"
+                image: "https://cdn.shopify.com/s/files/1/0014/2314/7055/files/Leica_M3_cameras_480x480.webp?v=1696601484?text=Vintage+Camera"
             },
             {
                 id: 2,
@@ -40,15 +44,15 @@
                 price: 1200,
                 category: "Furniture",
                 description: "A comfortable and stylish wooden chair, handcrafted from reclaimed wood. Excellent condition.",
-                image: "https://placehold.co/400x300/e5e7eb/374151?text=Wooden+Chair"
+                image: "https://m.media-amazon.com/images/I/51z9Rtw5BoL.jpg?text=Wooden+Chair"
             },
             {
-    id: 3,
+                id: 3,
                 title: "Used Laptop",
                 price: 18000,
                 category: "Electronics",
                 description: "A second-hand laptop in excellent condition with a new battery. Ideal for students.",
-                image: "https://placehold.co/400x300/e5e7eb/374151?text=Used+Laptop"
+                image: "https://pictures-nigeria.jijistatic.net/9876975_1499498757295_1_480x320.webp?text=Used+Laptop"
             },
             {
                 id: 4,
@@ -56,7 +60,7 @@
                 price: 2000,
                 category: "Fashion",
                 description: "Durable and lightweight shoes for everyday running. Gently used.",
-                image: "https://placehold.co/400x300/e5e7eb/374151?text=Running+Shoes"
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSv2NfgPxzqscyVtUeTkXtB1-hzD3tHFNYtERySBC2qiQkwNMCYn-6vAt4NtVJTlOHQgS0&usqp=CAU?text=Running+Shoes"
             },
             {
                 id: 5,
@@ -64,7 +68,7 @@
                 price: 800,
                 category: "Home & Garden",
                 description: "A set of durable gardening tools, perfect for starting your home garden. Lightly used.",
-                image: "https://placehold.co/400x300/e5e7eb/374151?text=Gardening+Tools"
+                image: "https://5.imimg.com/data5/SELLER/Default/2023/4/298773138/LY/FV/YH/2514166/d1571-gardening-tools-seed-handheld-shovel-rake-spade-trowel-with-pruning-shear-500x500.png?text=Gardening+Tools"
             },
             {
                 id: 6,
@@ -72,26 +76,25 @@
                 price: 5500,
                 category: "Music",
                 description: "A beautiful acoustic guitar with a rich, warm tone. Comes with a soft case.",
-                image: "https://placehold.co/400x300/e5e7eb/374151?text=Acoustic+Guitar"
+                image: "https://bajaaochat.s3.ap-south-1.amazonaws.com/uploads/products/1755439130449_b70yv5v5xnv.jpg?text=Acoustic+Guitar"
             },
         ];
 
         let state = {
-            view: "products", // 'login', 'products', 'productDetail', 'myListings', 'cart', 'dashboard', 'signup'
-            user: null, // Placeholder for user object after login
+            view: "products",
+            user: { username: 'LOGIN' }, // Simulating a logged-in user
             products: dummyProducts,
             filteredProducts: dummyProducts,
             selectedProduct: null,
             cart: [],
             purchased: [],
-            myListings: [], // Added myListings as an array
+            myListings: [],
             searchText: "",
             searchCategory: "all"
         };
 
         const API_BASE_URL = "http://127.0.0.1:8000";
 
-        // === API Functions ===
         async function fetchAPI(endpoint, method = 'GET', body = null) {
             const token = localStorage.getItem('token');
             const headers = {
@@ -100,16 +103,13 @@
             if (token) {
                 headers['Authorization'] = `Bearer ${token}`;
             }
-
             const config = {
                 method,
                 headers,
             };
-
             if (body) {
                 config.body = JSON.stringify(body);
             }
-
             try {
                 const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
                 if (!response.ok) {
@@ -117,7 +117,7 @@
                     throw new Error(error.detail || `API call failed with status ${response.status}`);
                 }
                 if (response.status === 204) {
-                    return null; // No content to parse
+                    return null;
                 }
                 return await response.json();
             } catch (error) {
@@ -126,7 +126,6 @@
             }
         }
 
-        // === Utility Functions ===
         function sanitizeInput(text) {
             const element = document.createElement('div');
             element.innerText = text;
@@ -143,11 +142,9 @@
 
         function filterProducts() {
             let filtered = state.products;
-
             if (state.searchCategory !== "all") {
                 filtered = filtered.filter(p => p.category === state.searchCategory);
             }
-
             if (state.searchText) {
                 const searchText = state.searchText.toLowerCase();
                 filtered = filtered.filter(p => p.title.toLowerCase().includes(searchText));
@@ -155,28 +152,23 @@
             state.filteredProducts = filtered;
             render();
         }
-        
-        // --- Authentication ---
+
         async function handleLogin(e) {
             e.preventDefault();
-            const email = document.getElementById('email').value;
+            const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
-
             const formBody = new URLSearchParams();
-            formBody.append('username', email);
+            formBody.append('username', username);
             formBody.append('password', password);
-
             const response = await fetch(`${API_BASE_URL}/token`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: formBody.toString()
             });
-
             if (response.ok) {
                 const data = await response.json();
                 localStorage.setItem('token', data.access_token);
-                // In a real app, you would fetch user details here
-                state.user = { email: email, username: "EcoUser" }; 
+                state.user = { username: username };
                 navigate('products');
             } else {
                 alert('Login failed. Please check your credentials.');
@@ -185,14 +177,14 @@
 
         async function handleSignup(e) {
             e.preventDefault();
+            const username = document.getElementById('username').value;
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-
             const response = await fetchAPI('/register', 'POST', {
-                username: email,
+                username: username,
+                email: email,
                 password: password,
             });
-
             if (response) {
                 alert('Account created! Please log in.');
                 navigate('login');
@@ -200,14 +192,13 @@
                 alert('Signup failed.');
             }
         }
-        
+
         function handleLogout() {
             localStorage.removeItem('token');
             state.user = null;
             navigate('login');
         }
 
-        // --- Product Management ---
         function handleAddListing(e) {
             e.preventDefault();
             const title = sanitizeInput(document.getElementById('product-title').value);
@@ -216,10 +207,9 @@
             const price = parseFloat(document.getElementById('product-price').value);
 
             if (title && description && category && !isNaN(price)) {
-                // Generate a placeholder URL with the product title
                 const placeholderText = encodeURIComponent(title.replace(/\s/g, '+'));
-                const placeholderImage = `https://placehold.co/400x300/e5e7eb/374151?text=${placeholderText}`;
-                
+                const placeholderImage = `https://placehold.co/400x300/e2e8f0/64748b?text=${placeholderText}`;
+
                 const newProduct = {
                     id: state.products.length + 1,
                     title,
@@ -228,7 +218,7 @@
                     price,
                     image: placeholderImage,
                 };
-                
+
                 state.products.push(newProduct);
                 state.myListings.push(newProduct);
                 filterProducts();
@@ -238,64 +228,107 @@
             }
         }
 
-        // --- Theme Switcher ---
-        function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        // --- Cart Functions ---
+        function handleAddToCart(product) {
+            state.cart.push(product);
+            render();
         }
 
-        // === View Rendering Functions ===
+        function toggleMenu() {
+            const menu = document.getElementById('hamburger-menu');
+            menu.classList.toggle('active');
+        }
+
         function renderNavbar() {
             const userLinks = state.user ? `
-                <a href="#" onclick="navigate('myListings')" class="text-gray-300 hover:text-cyan-400 transition">My Listings</a>
-                <a href="#" onclick="navigate('cart')" class="text-gray-300 hover:text-cyan-400 transition">Cart</a>
-                <a href="#" onclick="navigate('dashboard')" class="text-gray-300 hover:text-cyan-400 transition">Dashboard</a>
-                <a href="#" onclick="handleLogout()" class="text-gray-300 hover:text-cyan-400 transition">Logout</a>
+                <a href="#" onclick="navigate('myListings')" class="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2h-2zM11 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-2z" /></svg>
+                    <span>Listings</span>
+                </a>
+                <a href="#" onclick="navigate('dashboard')" class="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd" /></svg>
+                    <span>${state.user.username}</span>
+                </a>
+                <a href="#" onclick="handleLogout()" class="text-gray-700 hover:text-blue-600 transition font-semibold">Logout</a>
             ` : `
-                <a href="#" onclick="navigate('login')" class="text-gray-300 hover:text-cyan-400 transition">Login</a>
+                <a href="#" onclick="navigate('login')" class="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd" /></svg>
+                    <span>Login</span>
+                </a>
             `;
 
+            const addListingLink = state.user ? `
+                <a href="#" onclick="navigate('addListing')" class="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                    <span>Add New Product</span>
+                </a>
+            ` : '';
             return `
-                <nav class="bg-gray-800 shadow-md p-4">
-                    <div class="container mx-auto flex justify-between items-center">
-                        <a href="#" onclick="navigate('products')" class="text-2xl font-bold logo-gradient">EcoFinds</a>
-                        <div class="flex items-center space-x-4">
-                            <a href="#" onclick="navigate('products')" class="text-gray-300 hover:text-cyan-400 transition">Products</a>
-                            ${userLinks}
+                <nav class="bg-white shadow-lg p-4 sticky top-0 z-50">
+                    <div class="container mx-auto flex items-center justify-between">
+                        <a href="#" onclick="navigate('products')" class="text-3xl logo-gradient">EcoFinds</a>
+                        <div class="flex items-center space-x-8">
+                            <div class="relative hidden md:block">
+                                <input type="text" placeholder="Search for products, Brands and More" class="w-[500px] px-4 py-2 pl-10 rounded-lg text-sm bg-gray-200 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                                <svg class="w-5 h-5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </div>
+                            <div class="hidden md:flex space-x-6 text-sm font-semibold">
+                                ${addListingLink}
+                                ${userLinks}
+                                <a href="#" onclick="navigate('cart')" class="relative flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                                    <span>Cart(${state.cart.length})</span>
+                                    ${state.cart.length > 0 ? `<span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">${state.cart.length}</span>` : ''}
+                                </a>
+                            </div>
+                            <div class="md:hidden">
+                                <button onclick="toggleMenu()" class="text-gray-700 hover:text-blue-600 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                                </button>
+                            </div>
                         </div>
+                    </div>
+                    <div id="hamburger-menu" class="hamburger-menu md:hidden flex-col items-center space-y-4 p-4 bg-white shadow-lg mt-2">
+                        ${addListingLink}
+                        ${userLinks}
+                        <a href="#" onclick="navigate('cart')" class="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                            <span>Cart(${state.cart.length})</span>
+                            ${state.cart.length > 0 ? `<span class="ml-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">${state.cart.length}</span>` : ''}
+                        </a>
                     </div>
                 </nav>
             `;
         }
-        
+
         function renderLogin() {
             return `
-                <div class="flex justify-center items-center min-h-screen">
-                    <div class="bg-gray-800 shadow-lg rounded-xl p-8 w-full max-w-md">
-                        <h2 class="text-3xl font-bold text-center text-cyan-400 mb-6">
+                <div class="flex justify-center items-center min-h-screen p-4">
+                    <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-md">
+                        <h2 class="text-3xl font-bold text-center logo-gradient mb-6">
                             EcoFinds Login
                         </h2>
                         <form id="login-form" class="space-y-4">
                             <div>
-                                <label for="email" class="block text-gray-300 mb-1 font-semibold">Email</label>
-                                <input type="email" id="email" required
-                                    class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200"
-                                    placeholder="Enter your email" />
+                                <label for="username" class="block text-gray-600 mb-1 font-semibold">Username</label>
+                                <input type="text" id="username" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800"
+                                    placeholder="Enter your username" />
                             </div>
                             <div>
-                                <label for="password" class="block text-gray-300 mb-1 font-semibold">Password</label>
+                                <label for="password" class="block text-gray-600 mb-1 font-semibold">Password</label>
                                 <input type="password" id="password" required
-                                    class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800"
                                     placeholder="Enter your password" />
                             </div>
                             <button type="submit"
-                                class="w-full bg-cyan-700 text-white py-2 rounded-lg font-bold hover:bg-cyan-600 transition transform hover:scale-105">
+                                class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition transform hover:scale-105">
                                 Login
                             </button>
                         </form>
-                        <p class="text-sm text-gray-400 text-center mt-4">
+                        <p class="text-sm text-gray-500 text-center mt-4">
                             Don’t have an account?
-                            <a href="#" onclick="navigate('signup')" class="text-cyan-400 hover:underline">
+                            <a href="#" onclick="navigate('signup')" class="text-blue-600 hover:underline">
                                 Sign Up
                             </a>
                         </p>
@@ -306,32 +339,38 @@
 
         function renderSignup() {
             return `
-                <div class="flex justify-center items-center min-h-screen">
-                    <div class="bg-gray-800 shadow-lg rounded-xl p-8 w-full max-w-md">
-                        <h2 class="text-3xl font-bold text-center text-cyan-400 mb-6">
+                <div class="flex justify-center items-center min-h-screen p-4">
+                    <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-md">
+                        <h2 class="text-3xl font-bold text-center logo-gradient mb-6">
                             Create a New Account
                         </h2>
                         <form id="signup-form" class="space-y-4">
                             <div>
-                                <label for="email" class="block text-gray-300 mb-1 font-semibold">Email</label>
+                                <label for="username" class="block text-gray-600 mb-1 font-semibold">Username</label>
+                                <input type="text" id="username" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800"
+                                    placeholder="Enter your username" />
+                            </div>
+                            <div>
+                                <label for="email" class="block text-gray-600 mb-1 font-semibold">Email</label>
                                 <input type="email" id="email" required
-                                    class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800"
                                     placeholder="Enter your email" />
                             </div>
                             <div>
-                                <label for="password" class="block text-gray-300 mb-1 font-semibold">Password</label>
+                                <label for="password" class="block text-gray-600 mb-1 font-semibold">Password</label>
                                 <input type="password" id="password" required
-                                    class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800"
                                     placeholder="Create a password" />
                             </div>
                             <button type="submit"
-                                class="w-full bg-cyan-700 text-white py-2 rounded-lg font-bold hover:bg-cyan-600 transition transform hover:scale-105">
+                                class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition transform hover:scale-105">
                                 Sign Up
                             </button>
                         </form>
-                        <p class="text-sm text-gray-400 text-center mt-4">
+                        <p class="text-sm text-gray-500 text-center mt-4">
                             Already have an account?
-                            <a href="#" onclick="navigate('login')" class="text-cyan-400 hover:underline">
+                            <a href="#" onclick="navigate('login')" class="text-blue-600 hover:underline">
                                 Log In
                             </a>
                         </p>
@@ -339,44 +378,37 @@
                 </div>
             `;
         }
-        
+
         function renderProducts() {
             const productCards = state.filteredProducts.map(product => `
-                <div class="bg-gray-800 rounded-lg shadow-md p-4 flex flex-col items-center hover:shadow-xl transition-shadow duration-300 transform hover:scale-105">
-                    <img src="${product.image}" alt="${sanitizeInput(product.title)}" class="w-full h-40 object-cover rounded-md mb-3" onerror="this.onerror=null;this.src='https://placehold.co/400x300/e5e7eb/374151?text=Image+Not+Found';" />
-                    <h2 class="text-lg font-semibold text-center mt-2">${sanitizeInput(product.title)}</h2>
-                    <p class="text-gray-400 text-sm mt-1">${sanitizeInput(product.category)}</p>
-                    <p class="text-cyan-400 font-bold text-lg mt-2">₹${product.price}</p>
-                    <button onclick="navigate('productDetail', {product: ${JSON.stringify(product).replace(/"/g, "'")}})" class="mt-4 w-full bg-cyan-700 text-white py-2 rounded-lg font-bold hover:bg-cyan-600 transition">
-                        View Details
+                <div class="bg-white rounded-lg shadow-md p-4 flex flex-col hover:shadow-xl transition-shadow duration-300 transform hover:scale-105">
+                    <img src="${product.image}" alt="${sanitizeInput(product.title)}" class="w-full h-48 object-cover rounded-md mb-4" onerror="this.onerror=null;this.src='https://placehold.co/400x300/e2e8f0/64748b?text=Image+Not+Found';" />
+                    <h2 class="text-lg font-semibold truncate text-gray-800">${sanitizeInput(product.title)}</h2>
+                    <p class="text-gray-500 text-sm mt-1">${sanitizeInput(product.category)}</p>
+                    <p class="text-blue-600 font-bold text-xl mt-2">₹${product.price}</p>
+                    <button onclick="navigate('productDetail', {product: ${JSON.stringify(product).replace(/"/g, "'")}})" class="mt-4 w-full bg-blue-600 text-white py-2 rounded-lg font-bold hover:bg-blue-700 transition">
+                        VIEW ITEM
                     </button>
                 </div>
             `).join('');
 
-            return `
-                <div class="p-6">
-                    <div class="flex flex-col sm:flex-row items-center justify-between mb-6 space-y-4 sm:space-y-0 sm:space-x-4">
-                        <div class="w-full sm:w-1/2">
-                            <input type="text" id="search-input" placeholder="Search products by title..."
-                                oninput="state.searchText = this.value; filterProducts()"
-                                class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200" />
-                        </div>
-                        <div class="w-full sm:w-1/2 flex items-center space-x-2">
-                            <select id="category-filter" onchange="state.searchCategory = this.value; filterProducts()"
-                                class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200">
-                                <option value="all">All Categories</option>
-                                <option value="Electronics">Electronics</option>
-                                <option value="Furniture">Furniture</option>
-                                <option value="Fashion">Fashion</option>
-                                <option value="Home & Garden">Home & Garden</option>
-                                <option value="Music">Music</option>
-                            </select>
-                            <button onclick="navigate('addListing')" class="bg-cyan-700 text-white py-2 px-4 rounded-lg font-bold hover:bg-cyan-600 transition transform hover:scale-105">
-                                Add Listing
-                            </button>
-                        </div>
+            const categoryNav = `
+                <div class="bg-white shadow-md p-4 mb-8">
+                    <div class="flex justify-between items-center text-sm font-medium">
+                        <a href="#" onclick="state.searchCategory = 'all'; filterProducts()" class="text-gray-700 hover:text-blue-600 transition">All</a>
+                        <a href="#" onclick="state.searchCategory = 'Electronics'; filterProducts()" class="text-gray-700 hover:text-blue-600 transition">Electronics</a>
+                        <a href="#" onclick="state.searchCategory = 'Furniture'; filterProducts()" class="text-gray-700 hover:text-blue-600 transition">Furniture</a>
+                        <a href="#" onclick="state.searchCategory = 'Fashion'; filterProducts()" class="text-gray-700 hover:text-blue-600 transition">Fashion</a>
+                        <a href="#" onclick="state.searchCategory = 'Home & Garden'; filterProducts()" class="text-gray-700 hover:text-blue-600 transition">Home & Garden</a>
+                        <a href="#" onclick="state.searchCategory = 'Music'; filterProducts()" class="text-gray-700 hover:text-blue-600 transition">Music</a>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                </div>
+            `;
+
+            return `
+                ${categoryNav}
+                <div class="container mx-auto p-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
                         ${productCards}
                     </div>
                 </div>
@@ -388,52 +420,52 @@
                 return `
                     <div class="text-center mt-20">
                         <h2 class="text-2xl text-red-500 font-bold">Product not found.</h2>
-                        <a href="#" onclick="navigate('products')" class="text-cyan-400 hover:underline mt-4 block">Go back to products</a>
+                        <a href="#" onclick="navigate('products')" class="text-blue-600 hover:underline mt-4 block">Go back to products</a>
                     </div>
                 `;
             }
 
             const product = state.selectedProduct;
             return `
-                <div class="max-w-4xl mx-auto bg-gray-800 rounded-xl shadow-lg p-8 mt-10 flex flex-col lg:flex-row">
+                <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-lg p-8 mt-10 flex flex-col lg:flex-row">
                     <div class="lg:w-1/2 flex justify-center items-center p-4">
-                        <img src="${product.image}" alt="${sanitizeInput(product.title)}" class="w-full h-auto object-contain rounded-xl shadow-md" onerror="this.onerror=null;this.src='https://placehold.co/600x400/e5e7eb/374151?text=Image+Not+Found';" />
+                        <img src="${product.image}" alt="${sanitizeInput(product.title)}" class="w-full h-auto object-contain rounded-xl shadow-md" onerror="this.onerror=null;this.src='https://placehold.co/600x400/e2e8f0/64748b?text=Image+Not+Found';" />
                     </div>
                     <div class="lg:w-1/2 p-4 flex flex-col justify-between">
                         <div>
-                            <h1 class="text-4xl font-extrabold text-cyan-400 mb-2">${sanitizeInput(product.title)}</h1>
-                            <p class="text-gray-400 text-lg mb-4">${sanitizeInput(product.category)}</p>
-                            <p class="text-cyan-400 text-3xl font-bold mb-6">₹${product.price}</p>
-                            <p class="text-gray-300 leading-relaxed mb-6">${sanitizeInput(product.description)}</p>
+                            <p class="text-gray-500 text-sm mb-1">${sanitizeInput(product.category)}</p>
+                            <h1 class="text-4xl font-extrabold text-gray-800 mb-2">${sanitizeInput(product.title)}</h1>
+                            <p class="text-blue-600 text-4xl font-bold mb-6">₹${product.price}</p>
+                            <p class="text-gray-700 leading-relaxed text-base mb-6">${sanitizeInput(product.description)}</p>
                         </div>
                         <div class="space-y-4">
-                            <button onclick="navigate('cart')" class="w-full bg-cyan-700 text-white text-lg font-bold py-3 rounded-lg hover:bg-cyan-600 transition transform hover:scale-105">
-                                Add to Cart
+                            <button onclick="handleAddToCart(${JSON.stringify(product).replace(/"/g, "'")})" class="w-full bg-blue-600 text-white text-lg font-bold py-3 rounded-lg hover:bg-blue-700 transition transform hover:scale-105">
+                                ADD TO CART
                             </button>
-                            <button class="w-full bg-gray-700 text-white text-lg font-bold py-3 rounded-lg hover:bg-gray-600 transition transform hover:scale-105">
-                                Contact Seller
+                            <button class="w-full bg-gray-200 text-gray-800 text-lg font-bold py-3 rounded-lg hover:bg-gray-300 transition transform hover:scale-105">
+                                CONTACT SELLER
                             </button>
-                            <button onclick="navigate('products')" class="w-full bg-gray-600 text-gray-100 py-2 rounded-lg font-bold hover:bg-gray-500 transition">
-                                Back to Products
+                            <button onclick="navigate('products')" class="w-full bg-gray-300 text-gray-800 py-2 rounded-lg font-bold hover:bg-gray-400 transition">
+                                BACK TO PRODUCTS
                             </button>
                         </div>
                     </div>
                 </div>
             `;
         }
-        
+
         function renderAddListing() {
             return `
-                <div class="max-w-xl mx-auto bg-gray-800 rounded-xl shadow-lg p-8 mt-10">
-                    <h2 class="text-3xl font-bold text-center text-cyan-400 mb-6">Add New Product</h2>
+                <div class="max-w-xl mx-auto bg-white rounded-xl shadow-lg p-8 mt-10">
+                    <h2 class="text-3xl font-bold text-center text-blue-600 mb-6">Add New Product</h2>
                     <form id="add-listing-form" class="space-y-6">
                         <div>
-                            <label for="product-title" class="block text-gray-300 mb-1 font-semibold">Product Title</label>
-                            <input type="text" id="product-title" required class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200" placeholder="e.g., Vintage Leather Jacket" />
+                            <label for="product-title" class="block text-gray-600 mb-1 font-semibold">Product Title</label>
+                            <input type="text" id="product-title" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800" placeholder="e.g., Vintage Leather Jacket" />
                         </div>
                         <div>
-                            <label for="product-category" class="block text-gray-300 mb-1 font-semibold">Category</label>
-                            <select id="product-category" required class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200">
+                            <label for="product-category" class="block text-gray-600 mb-1 font-semibold">Category</label>
+                            <select id="product-category" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800">
                                 <option value="" disabled selected>Select a category</option>
                                 <option value="Electronics">Electronics</option>
                                 <option value="Furniture">Furniture</option>
@@ -443,39 +475,34 @@
                             </select>
                         </div>
                         <div>
-                            <label for="product-price" class="block text-gray-300 mb-1 font-semibold">Price (₹)</label>
-                            <input type="number" id="product-price" required class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200" placeholder="e.g., 2500" />
+                            <label for="product-price" class="block text-gray-600 mb-1 font-semibold">Price (₹)</label>
+                            <input type="number" id="product-price" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800" placeholder="e.g., 2500" />
                         </div>
                         <div>
-                            <label for="product-description" class="block text-gray-300 mb-1 font-semibold">Description</label>
-                            <textarea id="product-description" rows="4" required class="w-full px-4 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-ring-2 focus:ring-cyan-500 bg-gray-700 text-gray-200" placeholder="Describe the item's condition, features, etc."></textarea>
+                            <label for="product-description" class="block text-gray-600 mb-1 font-semibold">Description</label>
+                            <textarea id="product-description" rows="4" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800" placeholder="Describe the item's condition, features, etc."></textarea>
                         </div>
                         <div>
-                            <label for="product-image" class="block text-gray-300 mb-1 font-semibold">Image (Placeholder)</label>
-                            <div class="w-full px-4 py-2 border border-dashed border-gray-400 rounded-lg text-center text-gray-400">
+                            <label for="product-image" class="block text-gray-600 mb-1 font-semibold">Image (Placeholder)</label>
+                            <div class="w-full px-4 py-3 border border-dashed border-gray-400 rounded-lg text-center text-gray-500">
                                 + Add Image Placeholder
                             </div>
                         </div>
-                        <button type="submit" class="w-full bg-cyan-700 text-white py-3 rounded-lg font-bold hover:bg-cyan-600 transition transform hover:scale-105">
+                        <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition transform hover:scale-105">
                             Submit Listing
                         </button>
-                        <button type="button" onclick="navigate('products')" class="w-full bg-gray-600 text-gray-100 py-2 rounded-lg font-bold hover:bg-gray-500 transition">
+                        <button type="button" onclick="navigate('products')" class="w-full bg-gray-300 text-gray-800 py-2 rounded-lg font-bold hover:bg-gray-400 transition">
                             Cancel
                         </button>
                     </form>
                 </div>
             `;
         }
-        
-        // === Main Render Function ===
+
         function render() {
             const app = document.getElementById('app');
             let content = '';
-
-            // Render Navbar first
             app.innerHTML = renderNavbar();
-
-            // Render content based on the current view
             switch (state.view) {
                 case 'login':
                     content = renderLogin();
@@ -492,13 +519,10 @@
                 case 'addListing':
                     content = renderAddListing();
                     break;
-                // You can add more cases for other views
                 default:
                     content = renderProducts();
             }
-            app.innerHTML += `<main class="container mx-auto">${content}</main>`;
-
-            // Add event listeners after rendering
+            app.innerHTML += `<main class="container mx-auto px-4 md:px-8 lg:px-16">${content}</main>`;
             if (state.view === 'login') {
                 document.getElementById('login-form').addEventListener('submit', handleLogin);
             }
@@ -510,7 +534,6 @@
             }
         }
 
-        // Initial render
         document.addEventListener('DOMContentLoaded', () => {
             render();
         });

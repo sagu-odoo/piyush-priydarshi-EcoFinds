@@ -6,7 +6,7 @@ from .routers import auth, products
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="EcoFinds API")
+app = FastAPI(title="Vamos API")
 
 
 origins = [
@@ -28,5 +28,5 @@ app.include_router(products.router)
 
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to EcoFinds API"}
+    return {"message": "Welcome to Vamos API"}
 
