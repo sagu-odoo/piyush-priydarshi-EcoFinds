@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EcoFinds - Sustainable Marketplace</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./app.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -33,7 +35,7 @@
             {
                 id: 1,
                 title: "Vintage Camera",
-                price: 2500,
+                price: 2599,
                 category: "Electronics",
                 description: "A classic camera for photography lovers, perfect for capturing timeless moments. Fully functional.",
                 image: "https://cdn.shopify.com/s/files/1/0014/2314/7055/files/Leica_M3_cameras_480x480.webp?v=1696601484?text=Vintage+Camera"
@@ -41,7 +43,7 @@
             {
                 id: 2,
                 title: "Handmade Wooden Chair",
-                price: 1200,
+                price: 1249,
                 category: "Furniture",
                 description: "A comfortable and stylish wooden chair, handcrafted from reclaimed wood. Excellent condition.",
                 image: "https://m.media-amazon.com/images/I/51z9Rtw5BoL.jpg?text=Wooden+Chair"
@@ -49,7 +51,7 @@
             {
                 id: 3,
                 title: "Used Laptop",
-                price: 18000,
+                price: 18599,
                 category: "Electronics",
                 description: "A second-hand laptop in excellent condition with a new battery. Ideal for students.",
                 image: "https://pictures-nigeria.jijistatic.net/9876975_1499498757295_1_480x320.webp?text=Used+Laptop"
@@ -57,7 +59,7 @@
             {
                 id: 4,
                 title: "Running Shoes",
-                price: 2000,
+                price: 2199,
                 category: "Fashion",
                 description: "Durable and lightweight shoes for everyday running. Gently used.",
                 image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSv2NfgPxzqscyVtUeTkXtB1-hzD3tHFNYtERySBC2qiQkwNMCYn-6vAt4NtVJTlOHQgS0&usqp=CAU?text=Running+Shoes"
@@ -65,24 +67,48 @@
             {
                 id: 5,
                 title: "Gardening Tools",
-                price: 800,
+                price: 899,
                 category: "Home & Garden",
                 description: "A set of durable gardening tools, perfect for starting your home garden. Lightly used.",
                 image: "https://5.imimg.com/data5/SELLER/Default/2023/4/298773138/LY/FV/YH/2514166/d1571-gardening-tools-seed-handheld-shovel-rake-spade-trowel-with-pruning-shear-500x500.png?text=Gardening+Tools"
             },
             {
                 id: 6,
-                title: "Acoustic Guitar",
-                price: 5500,
+                title: "Used Smartphone",
+                price: 10519,
+                category: "Electronics",
+                description: "A beautiful acoustic guitar with a rich, warm tone. Comes with a soft case.",
+                image: "https://apollo.olx.in/v1/files/d51tuw6ogwiu1-IN/image;s=272x0?text=Acoustic+Guitar"
+            },
+            {
+                id: 7,
+                title: "Used Smartwatch",
+                price: 1559,
+                category: "Electronics",
+                description: "A beautiful acoustic guitar with a rich, warm tone. Comes with a soft case.",
+                image: "https://www.sahivalue.com/product-images/MYQ53ref_VW_34FR%2Bwatch-case-49-titanium-black-utra2.png/293890000051528075/400x400?text=Acoustic+Guitar"
+            },
+            {
+                id: 8,
+                title: "Used Television",
+                price: 20099,
                 category: "Music",
                 description: "A beautiful acoustic guitar with a rich, warm tone. Comes with a soft case.",
                 image: "https://bajaaochat.s3.ap-south-1.amazonaws.com/uploads/products/1755439130449_b70yv5v5xnv.jpg?text=Acoustic+Guitar"
             },
+            {
+                id: 9,
+                title: "",
+                price: 5529,
+                category: "Furniture",
+                description: "A beautiful acoustic guitar with a rich, warm tone. Comes with a soft case.",
+                image: "https://apollo.olx.in/v1/files/8ml9d3rnzplz-IN/image?text=Acoustic+Guitar"
+            }
         ];
 
         let state = {
-            view: "products",
-            user: { username: 'LOGIN' }, // Simulating a logged-in user
+            view: "products", 
+            user: { username: 'TestUser' }, // Simulating a logged-in user
             products: dummyProducts,
             filteredProducts: dummyProducts,
             selectedProduct: null,
@@ -321,7 +347,7 @@
                                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800"
                                     placeholder="Enter your password" />
                             </div>
-                            <button type="submit"
+                            <button id = "login" type="submit"
                                 class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition transform hover:scale-105">
                                 Login
                             </button>
@@ -363,11 +389,12 @@
                                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-800"
                                     placeholder="Create a password" />
                             </div>
-                            <button type="submit"
-                                class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition transform hover:scale-105">
+                            <button id="signup" type="submit"
+                                class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition transform hover:scale-105" script = "alert("Sign up successful! Please check your email for verification.");">
                                 Sign Up
-                            </button>
-                        </form>
+                                </button>
+                                </form>
+                                
                         <p class="text-sm text-gray-500 text-center mt-4">
                             Already have an account?
                             <a href="#" onclick="navigate('login')" class="text-blue-600 hover:underline">
